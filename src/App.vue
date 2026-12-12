@@ -5,12 +5,14 @@ import DownloadButton from './components/DownloadButton.vue'
 import DownloadPage from './components/DownloadPage.vue'
 import ChangelogPage from './components/ChangelogPage.vue'
 import FeatureCard from './components/FeatureCard.vue'
+import FeatureStrip from './components/FeatureStrip.vue'
 import ExtensionGrid from './components/ExtensionGrid.vue'
 import AgentSection from './components/AgentSection.vue'
 import LoadingIntro from './components/LoadingIntro.vue'
 import ScrollRevealText from './components/ScrollRevealText.vue'
 import SiteNavbar from './components/SiteNavbar.vue'
 import { useSmoothScroll } from './composables/useSmoothScroll'
+import { useHomeReveals } from './composables/useHomeReveals'
 import { useI18n } from './i18n'
 import { repositoryUrl } from './roveRepository'
 import roveLogo from '../rove.svg'
@@ -34,6 +36,8 @@ let navigateToFeatures = false
 const smoothScrollEnabled = computed(() => introComplete.value && page.value === 'home' && !pageTransitioning.value)
 const { messages } = useI18n()
 useSmoothScroll(smoothScrollEnabled)
+const homeMain = ref<HTMLElement>()
+useHomeReveals(homeMain, smoothScrollEnabled)
 
 function readPage(): Page {
   if (window.location.hash === '#download') return 'download'
@@ -138,7 +142,7 @@ const features = computed(() => [
   <a class="skip-link" href="#meet-rove">{{ messages.skipToContent }}</a>
   <SiteNavbar :repository-url="repositoryUrl" :enabled="introComplete && !pageTransitioning" @navigate="navigate" />
 
-  <main class="page-shell">
+  <main ref="homeMain" class="page-shell">
     <section class="hero" aria-labelledby="hero-title">
       <header class="hero-header">
         <div class="hero-copy">
@@ -180,18 +184,17 @@ const features = computed(() => [
       <ScrollRevealText :lines="messages.introduction.lines" :line-separator="messages.introduction.lineSeparator" :enabled="introComplete" />
     </section>
 
-    <section id="features" class="features" tabindex="-1" :aria-label="messages.featuresLabel">
+    <FeatureStrip :enabled="introComplete" :aria-label="messages.featuresLabel">
       <FeatureCard v-for="feature in features" :key="feature.image" v-bind="feature" :enabled="introComplete" />
-    </section>
+    </FeatureStrip>
 
-    <section class="extensions" aria-labelledby="extensions-title">
+    <ExtensionGrid>
       <div class="extensions-copy">
         <h2 id="extensions-title">{{ messages.extensions.title[0] }}<br />{{ messages.extensions.title[1] }}</h2>
         <p>{{ messages.extensions.description }}</p>
         <DownloadButton href="#download" @click="navigate" />
       </div>
-      <ExtensionGrid />
-    </section>
+    </ExtensionGrid>
 
     <AgentSection />
 

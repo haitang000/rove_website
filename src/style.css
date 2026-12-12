@@ -98,24 +98,22 @@ a:focus-visible { outline: 3px solid #6955f6; outline-offset: 6px; }
 .browser-preview { width: 100%; height: auto; border-radius: 24px 24px 0 0; mask-image: linear-gradient(to bottom, #000 48%, transparent 100%); }
 
 .introduction { margin-top: 112px; }
-#meet-rove, #features { scroll-margin-top: 140px; }
+#meet-rove { scroll-margin-top: 140px; }
 .eyebrow { color: #7a6bdf; font-size: 28px; font-weight: 300; line-height: 36px; }
 .introduction p { font-size: 48px; font-weight: 300; line-height: 60px; }
 
-.features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 144px; align-items: stretch; }
-.feature-card { padding: 24px; border: 1px solid #e4e4e4; border-radius: 10px; box-shadow: 0 0 2px #0000000c; }
+.features { margin-top: 144px; }
+.feature-card { flex: 0 0 min(712px, 100%); padding: 24px; border: 1px solid #e4e4e4; border-radius: 10px; box-shadow: 0 0 2px #0000000c; }
 .feature-image { width: 100%; height: auto; aspect-ratio: 660 / 410; object-fit: cover; border-radius: 8px; }
 .feature-copy { padding: 20px 0 0 30px; }
 .feature-copy h2 { font-size: 52px; font-weight: 400; line-height: 60px; }
 .feature-copy p { color: #26272c; font-size: 28px; font-weight: 300; line-height: 36px; margin-top: 4px; }
-.feature-card:last-child .feature-copy { padding-inline: 0; padding-bottom: 8px; }
 
 .extensions {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 32px;
-  margin-top: clamp(96px, 13vw, 200px);
   padding-right: 1%;
 }
 .extensions-copy { max-width: 55%; }
@@ -139,6 +137,7 @@ a:focus-visible { outline: 3px solid #6955f6; outline-offset: 6px; }
   gap: .2em;
 }
 .extensions-copy .button svg { width: 1.1em; height: 1.1em; }
+.extension-scroll.expanding + .agents { margin-top: clamp(48px, 7svh, 100px); }
 .performance { margin-top: 148px; }
 .performance h2 { font-size: 64px; line-height: 1.15; font-weight: 400; }
 .performance-description { color: #808080; font-size: 32px; line-height: 1.3; font-weight: 400; }
@@ -149,9 +148,9 @@ a:focus-visible { outline: 3px solid #6955f6; outline-offset: 6px; }
 .browser-icon img { width: 44px; height: 44px; }
 .browser-icon svg { width: 52px; height: 52px; color: #515968; }
 .benchmark-result { display: flex; align-items: center; gap: 14px; }
-.benchmark-bar { display: block; height: 26px; border-radius: 999px; flex-shrink: 0; }
-.benchmark-bar-rove { width: 408px; background: linear-gradient(90deg, #0085ff, #6050fa); }
-.benchmark-bar-chrome { width: 500px; background: #999; }
+.benchmark-bar { width: calc(var(--bar-width) * var(--progress, 1)); height: 26px; border-radius: 999px; flex-shrink: 0; }
+.benchmark-bar-rove { --bar-width: 408px; background: linear-gradient(90deg, #0085ff, #6050fa); }
+.benchmark-bar-chrome { --bar-width: 500px; background: #999; }
 .benchmark-value { color: #555; font-size: 28px; font-weight: 300; line-height: 1; }
 .benchmark-value-rove { color: #7052e8; }
 
@@ -196,18 +195,18 @@ a:focus-visible { outline: 3px solid #6955f6; outline-offset: 6px; }
   .feature-copy p { font-size: 21px; }
   .benchmark-row { grid-template-columns: 220px minmax(0, 1fr); }
   .browser-name { font-size: 32px; }
-  .benchmark-bar-rove { width: min(34vw, 408px); }
-  .benchmark-bar-chrome { width: min(42vw, 500px); }
+  .benchmark-bar-rove { --bar-width: min(34vw, 408px); }
+  .benchmark-bar-chrome { --bar-width: min(42vw, 500px); }
   .download-banner { min-height: 400px; padding: 64px; border-radius: 48px; }
 }
 
 @media (max-width: 700px) {
-  .extensions { flex-direction: column; margin-top: 72px; padding-right: 0; gap: 40px; }
+  .extensions { flex-direction: column; padding-right: 0; gap: 40px; }
   .extensions-copy { max-width: none; width: 100%; }
   .extensions-copy h2 { font-size: clamp(26px, 7.9vw, 36px); line-height: 1.12; letter-spacing: -.6px; }
   .extensions-copy p { max-width: none; line-height: 1.4; }
   .page-shell { width: calc(100% - 40px); padding-top: 48px; padding-bottom: 72px; }
-  #meet-rove, #features { scroll-margin-top: 160px; }
+  #meet-rove { scroll-margin-top: 160px; }
   .hero h1 { font-size: clamp(40px, 8.8vw, 56px); letter-spacing: -1.2px; line-height: 1.04; }
   .hero-description { margin-top: 18px; font-size: 20px; line-height: 1.4; max-width: 390px; }
   .hero-actions { flex-wrap: wrap; gap: 10px; margin-top: 24px; }
@@ -218,10 +217,10 @@ a:focus-visible { outline: 3px solid #6955f6; outline-offset: 6px; }
   .introduction { margin-top: 52px; }
   .eyebrow { font-size: 20px; line-height: 30px; margin-bottom: 6px; }
   .introduction p { font-size: 28px; line-height: 1.35; letter-spacing: -.4px; }
-  .features { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 56px; }
+  .features { margin-top: 56px; }
   .feature-card { padding: 14px; border-radius: 10px; }
   .feature-image { border-radius: 6px; }
-  .feature-copy, .feature-card:last-child .feature-copy { padding: 20px 8px 12px; }
+  .feature-copy { padding: 20px 8px 12px; }
   .feature-copy h2 { font-size: 34px; line-height: 1.12; letter-spacing: -.65px; }
   .feature-copy p { margin-top: 10px; font-size: 18px; line-height: 1.4; letter-spacing: 0; }
   .performance { margin-top: 72px; }
@@ -235,8 +234,8 @@ a:focus-visible { outline: 3px solid #6955f6; outline-offset: 6px; }
   .browser-icon svg { width: 30px; height: 30px; }
   .benchmark-result { gap: 8px; }
   .benchmark-bar { height: 15px; }
-  .benchmark-bar-rove { width: calc((100% - 40px) * .816); }
-  .benchmark-bar-chrome { width: calc(100% - 40px); }
+  .benchmark-bar-rove { --bar-width: calc((100% - 40px) * .816); }
+  .benchmark-bar-chrome { --bar-width: calc(100% - 40px); }
   .benchmark-value { font-size: 17px; }
   .download-banner { min-height: 0; margin-top: 80px; padding: 40px 28px; border-radius: 32px; }
   .download-copy h2 { max-width: 450px; font-size: 36px; letter-spacing: -.7px; line-height: 1.1; }
@@ -250,6 +249,20 @@ a:focus-visible { outline: 3px solid #6955f6; outline-offset: 6px; }
 }
 
 .introduction p:lang(zh), .feature-copy p:lang(zh), .download-copy p:lang(zh) { line-height: 1.5; }
+
+@media (max-height: 850px) and (min-width: 701px) {
+  .feature-card { flex-basis: min(560px, 100%); padding: 16px; }
+  .feature-copy { padding: 16px 8px 4px; }
+  .feature-copy h2 { font-size: 34px; line-height: 1.1; }
+  .feature-copy p { font-size: 19px; margin-top: 8px; }
+}
+
+@media (max-height: 660px) {
+  .feature-image { max-height: 36svh; object-fit: contain; }
+  .feature-copy { padding: 12px 0 0; }
+  .feature-copy h2 { font-size: 26px; line-height: 1.1; }
+  .feature-copy p { font-size: 16px; margin-top: 6px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }

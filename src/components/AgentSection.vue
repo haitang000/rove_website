@@ -1,10 +1,62 @@
 <script setup lang="ts">
+import { onMounted, onUnmounted, ref } from 'vue'
+import { gsap } from 'gsap'
 import { RiCheckLine, RiClaudeFill, RiOpenaiFill } from '@remixicon/vue'
 import { useI18n } from '../i18n'
 import hermes from '../assets/hermes.png'
 import rove from '../../rove.svg'
 
 const { messages } = useI18n()
+const diagram = ref<HTMLElement>()
+const routes = [
+  { path: 'M62 124V232Q62 294 124 294H218', color: '#007aff' },
+  { path: 'M300 124V215', color: '#df7754' },
+  { path: 'M538 124V232Q538 294 476 294H382', color: '#875ce5' },
+]
+const media = gsap.matchMedia()
+
+onMounted(() => {
+  const root = diagram.value!
+  media.add('(prefers-reduced-motion: no-preference)', () => {
+    const cycle = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 1 })
+    const tiles = root.querySelectorAll('.tile')
+    const hub = root.querySelector('.rove img')!
+
+    function pulse(target: Element, time: number) {
+      cycle.to(target, { scale: 1.075, duration: .2, ease: 'power2.out' }, time)
+        .to(target, { scale: 1, duration: .48, ease: 'power2.inOut' }, time + .2)
+    }
+
+    pulse(hub, 0)
+    root.querySelectorAll('.packet').forEach((packet, index) => {
+      const dots = packet.querySelectorAll('path')
+      // The paths run from the agents to Rove. Send in reverse, then reply.
+      const send = .16 + index * .12
+      const reply = 2.32 + index * .18
+      function transmit(start: number, from: number, to: number, color: string) {
+        cycle.set(packet, { stroke: color }, start)
+          .fromTo(dots, { strokeDashoffset: from }, {
+            strokeDashoffset: to, duration: 1.34, stagger: .06,
+            ease: 'sine.inOut', immediateRender: false, autoRound: false,
+          }, start)
+          .to(packet, { opacity: 1, duration: .16 }, start)
+          .to(packet, { opacity: 0, duration: .18 }, start + 1.28)
+      }
+      transmit(send, -100, 0, '#5367eb')
+      pulse(tiles[index], send + 1.27)
+      transmit(reply, 0, -100, routes[index].color)
+    })
+    pulse(hub, 3.83)
+
+    const observer = new IntersectionObserver(([entry]) => {
+      cycle.paused(!entry.isIntersecting)
+    })
+    observer.observe(root)
+    return () => observer.disconnect()
+  })
+})
+
+onUnmounted(() => media.revert())
 </script>
 
 <template>
@@ -13,10 +65,16 @@ const { messages } = useI18n()
     <h2 id="agents-title">{{ messages.agents.title[0] }}<br />{{ messages.agents.title[1] }}</h2>
     <p>{{ messages.agents.description }}</p>
 
-    <div class="diagram" role="img" :aria-label="messages.agents.diagram">
+    <div ref="diagram" class="diagram" role="img" :aria-label="messages.agents.diagram">
       <svg class="connections" viewBox="0 0 600 380" fill="none" aria-hidden="true">
-        <path d="M62 132V232Q62 294 124 294H200 M300 132V212 M538 132V232Q538 294 476 294H400"
-          stroke="#bdc0c5" stroke-width="2.6" stroke-dasharray="5 6" />
+        <g v-for="route in routes" :key="route.path">
+          <path :d="route.path" stroke="#bdc0c5" stroke-width="2.6" stroke-dasharray="5 6" />
+          <g class="packet" opacity="0" stroke-linecap="round" stroke-dasharray="0 110">
+            <path :d="route.path" pathLength="100" stroke-width="12" />
+            <path :d="route.path" pathLength="100" stroke-width="8" opacity=".55" />
+            <path :d="route.path" pathLength="100" stroke-width="5" opacity=".25" />
+          </g>
+        </g>
       </svg>
       <div class="tile"><RiOpenaiFill /></div>
       <div class="tile claude"><RiClaudeFill /></div>
@@ -66,8 +124,10 @@ p:lang(zh) { line-height: 1.5; }
   margin: clamp(44px, 6.5vw, 104px) auto 0;
   font-size: clamp(12px, 1.87vw, 30px);
 }
-.connections { position: absolute; inset: 0; width: 100%; }
+.connections { position: absolute; inset: 0; width: 100%; pointer-events: none; }
+.packet { filter: drop-shadow(0 0 4px #5762b833); }
 .tile {
+  position: relative;
   display: grid;
   place-items: center;
   width: 20.67%;
@@ -108,7 +168,8 @@ p:lang(zh) { line-height: 1.5; }
 .connected svg { width: 55%; height: auto; }
 .soon {
   left: 50%;
-  top: 36%;
+  top: 32.63%;
+  transform: translate(-50%, -50%);
   padding: .2em .85em;
   background: #df7754;
   font-weight: 300;
