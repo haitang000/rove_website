@@ -6,6 +6,7 @@ import DownloadPage from './components/DownloadPage.vue'
 import ChangelogPage from './components/ChangelogPage.vue'
 import FeatureCard from './components/FeatureCard.vue'
 import ExtensionGrid from './components/ExtensionGrid.vue'
+import AgentSection from './components/AgentSection.vue'
 import LoadingIntro from './components/LoadingIntro.vue'
 import ScrollRevealText from './components/ScrollRevealText.vue'
 import SiteNavbar from './components/SiteNavbar.vue'
@@ -191,6 +192,8 @@ const features = computed(() => [
       </div>
       <ExtensionGrid />
     </section>
+
+    <AgentSection />
 
     <section class="performance" aria-labelledby="performance-title">
       <h2 id="performance-title">{{ messages.performance.title }}</h2>

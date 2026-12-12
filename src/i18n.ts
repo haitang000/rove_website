@@ -61,6 +61,12 @@ const en = {
     title: ['Your Favorite Extensions.', 'Now on Rove.'],
     description: 'Bring your favorite Chrome extensions to Rove. Personalize your browsing experience, boost productivity, and make the web truly yours.',
   },
+  agents: {
+    title: ['Built for Humans.', 'Ready for Agents.'],
+    description: 'Designed with AI agents in mind. Seamlessly connect with Codex and unlock a more intelligent, automated browsing experience.',
+    comingSoon: 'Coming Soon',
+    diagram: 'Rove supports Codex. Claude support is coming soon. Hermes Agent is also shown.',
+  },
   performance: {
     title: 'Incredible app size and speed',
     description: 'Speedometer3.1 (The lower the better)',
@@ -178,6 +184,12 @@ const translations = {
     extensions: {
       title: ['你常用的扩展，', '现在也能在 Rove 使用。'],
       description: '把喜欢的 Chrome 扩展带到 Rove。翻译网页、管理密码、收藏灵感，按自己的习惯浏览网页。',
+    },
+    agents: {
+      title: ['为你而设计，', '与智能体协作。'],
+      description: '在 Rove 中连接 Codex，让 AI 智能体帮你浏览网页，自动完成重复操作。',
+      comingSoon: '即将推出',
+      diagram: 'Rove 已支持 Codex，即将支持 Claude。图中还展示了 Hermes Agent。',
     },
     performance: {
       title: '小巧体积，出色速度',
