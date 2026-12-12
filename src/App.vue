@@ -5,6 +5,7 @@ import DownloadButton from './components/DownloadButton.vue'
 import DownloadPage from './components/DownloadPage.vue'
 import ChangelogPage from './components/ChangelogPage.vue'
 import FeatureCard from './components/FeatureCard.vue'
+import ExtensionGrid from './components/ExtensionGrid.vue'
 import LoadingIntro from './components/LoadingIntro.vue'
 import ScrollRevealText from './components/ScrollRevealText.vue'
 import SiteNavbar from './components/SiteNavbar.vue'
@@ -180,6 +181,15 @@ const features = computed(() => [
 
     <section id="features" class="features" tabindex="-1" :aria-label="messages.featuresLabel">
       <FeatureCard v-for="feature in features" :key="feature.image" v-bind="feature" :enabled="introComplete" />
+    </section>
+
+    <section class="extensions" aria-labelledby="extensions-title">
+      <div class="extensions-copy">
+        <h2 id="extensions-title">{{ messages.extensions.title[0] }}<br />{{ messages.extensions.title[1] }}</h2>
+        <p>{{ messages.extensions.description }}</p>
+        <DownloadButton href="#download" @click="navigate" />
+      </div>
+      <ExtensionGrid />
     </section>
 
     <section class="performance" aria-labelledby="performance-title">

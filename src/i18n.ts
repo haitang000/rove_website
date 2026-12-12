@@ -57,6 +57,10 @@ const en = {
       description: 'Preview links instantly without leaving your page.\nStay focused, browse seamlessly.',
     },
   },
+  extensions: {
+    title: ['Your Favorite Extensions.', 'Now on Rove.'],
+    description: 'Bring your favorite Chrome extensions to Rove. Personalize your browsing experience, boost productivity, and make the web truly yours.',
+  },
   performance: {
     title: 'Incredible app size and speed',
     description: 'Speedometer3.1 (The lower the better)',
@@ -170,6 +174,10 @@ const translations = {
         title: ['轻轻一瞥，', '即刻预览。'],
         description: '无需离开当前页面，即可预览链接内容。\n保持专注，让浏览流畅连贯。',
       },
+    },
+    extensions: {
+      title: ['你常用的扩展，', '现在也能在 Rove 使用。'],
+      description: '把喜欢的 Chrome 扩展带到 Rove。翻译网页、管理密码、收藏灵感，按自己的习惯浏览网页。',
     },
     performance: {
       title: '小巧体积，出色速度',
