@@ -1,4 +1,4 @@
-const repository = 'haitang000/RoveBrowser'
+const repository = 'zeroformai/rove'
 export const repositoryUrl = `https://github.com/${repository}`
 export const commitHistoryUrl = `${repositoryUrl}/commits/main/`
 

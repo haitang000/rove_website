@@ -10,7 +10,7 @@ const output = new URL('../src/data/rove-commits.json', import.meta.url)
 try {
   execFileSync('git', [
     'clone', '--filter=blob:none', '--no-checkout', '--no-tags', '--single-branch', '--branch', 'main',
-    'https://github.com/haitang000/RoveBrowser.git', checkout,
+    'https://github.com/zeroformai/rove.git', checkout,
   ], { stdio: 'inherit' })
 
   const log = execFileSync('git', ['-C', checkout, 'log', '-z', '--format=%H%x00%cI%x00%an%x00%B'], {
@@ -19,7 +19,7 @@ try {
   })
   const fields = log.split('\0')
   if (fields.pop() !== '' || !fields.length || fields.length % 4 !== 0) {
-    throw new Error('Could not read the RoveBrowser commit history.')
+    throw new Error('Could not read the Rove commit history.')
   }
 
   const rows = []
@@ -32,7 +32,7 @@ try {
 
   mkdirSync(new URL('./', output), { recursive: true })
   writeFileSync(output, `[\n  ${rows.join(',\n  ')}\n]\n`)
-  console.log(`Saved ${rows.length} commits from RoveBrowser/main.`)
+  console.log(`Saved ${rows.length} commits from zeroformai/rove on main.`)
 } finally {
   if (dirname(realpathSync(checkout)) === tempRoot) rmSync(checkout, { recursive: true, maxRetries: 3 })
 }
