@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watchEffect } from 'vue'
 import { RiGithubFill, RiChromeFill } from '@remixicon/vue'
 import DownloadButton from './components/DownloadButton.vue'
 import DownloadPage from './components/DownloadPage.vue'
+import DownloadThanks from './components/DownloadThanks.vue'
 import ChangelogPage from './components/ChangelogPage.vue'
 import FeatureCard from './components/FeatureCard.vue'
 import FeatureStrip from './components/FeatureStrip.vue'
@@ -14,7 +15,7 @@ import SiteNavbar from './components/SiteNavbar.vue'
 import { useSmoothScroll } from './composables/useSmoothScroll'
 import { useHomeReveals } from './composables/useHomeReveals'
 import { useI18n } from './i18n'
-import { repositoryUrl } from './roveRepository'
+import { repositoryUrl, type DownloadChannel } from './roveRepository'
 import roveLogo from '../rove.svg'
 import banner from './assets/optimized/banner.webp'
 import bannerSmall from './assets/optimized/banner-720.webp'
@@ -23,11 +24,18 @@ import splitView from './assets/optimized/split.webp'
 import peek from './assets/optimized/peek.webp'
 import ctaBackground from './assets/optimized/cta_bg.webp'
 
-const previewUrl = `${repositoryUrl}/releases`
-const canaryUrl = 'https://hub.haitang000.cn/haitang000/RoveBrowser/-/pipelines'
-type Page = 'home' | 'download' | 'changelog'
+type Page = 'home' | 'download' | 'thanks' | 'changelog'
 const introComplete = ref(false)
-const page = ref(readPage())
+const initialRoute = readRoute()
+const page = ref(initialRoute.page)
+const channel = ref<DownloadChannel>(initialRoute.channel ?? 'preview')
+const autoDownload = ref(false)
+const pageTitleIds = {
+  home: 'hero-title',
+  download: 'download-page-title',
+  thanks: 'download-thanks-title',
+  changelog: 'changelog-page-title',
+}
 const pageTransitioning = ref(false)
 const baseHref = `${window.location.pathname}${window.location.search}`
 const homeHref = ref(`${baseHref}${page.value === 'home' ? window.location.hash : ''}`)
@@ -39,24 +47,34 @@ useSmoothScroll(smoothScrollEnabled)
 const homeMain = ref<HTMLElement>()
 useHomeReveals(homeMain, smoothScrollEnabled)
 
-function readPage(): Page {
-  if (window.location.hash === '#download') return 'download'
-  if (window.location.hash === '#changelog') return 'changelog'
-  return 'home'
+function readRoute(): { page: Page; channel?: DownloadChannel } {
+  switch (window.location.hash) {
+    case '#download': return { page: 'download' }
+    case '#download/preview': return { page: 'thanks', channel: 'preview' }
+    case '#download/canary': return { page: 'thanks', channel: 'canary' }
+    case '#changelog': return { page: 'changelog' }
+    default: return { page: 'home' }
+  }
 }
 
 watchEffect(() => {
   const meta = {
     home: messages.value.meta,
     download: messages.value.downloadPage.meta,
+    thanks: messages.value.downloadThanks.meta,
     changelog: messages.value.changelogPage.meta,
   }[page.value]
   document.title = meta.title
   document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description)
 })
 
-function syncPage() {
-  const nextPage = readPage()
+function syncPage(event: Event) {
+  const { page: nextPage, channel: nextChannel } = readRoute()
+  if (nextChannel) {
+    channel.value = nextChannel
+    // Only an explicit confirmation can start a download, never history navigation.
+    autoDownload.value = event.type === 'click' && page.value === 'download'
+  }
   if (nextPage === 'home') homeHref.value = `${baseHref}${window.location.hash}`
   if (nextPage === page.value) return
   if (page.value === 'home') homeScrollY = window.scrollY
@@ -71,7 +89,7 @@ function navigate(event: MouseEvent) {
   if (link.href === window.location.href) return
   navigateToFeatures = link.getAttribute('href') === '#features'
   window.history.pushState(null, '', link.href)
-  syncPage()
+  syncPage(event)
 }
 
 function preparePage() {
@@ -84,17 +102,13 @@ function preparePage() {
 
 function finishPage() {
   pageTransitioning.value = false
-  const titleId = {
-    home: navigateToFeatures ? 'features' : 'hero-title',
-    download: 'download-page-title',
-    changelog: 'changelog-page-title',
-  }[page.value]
+  const titleId = navigateToFeatures && page.value === 'home' ? 'features' : pageTitleIds[page.value]
   navigateToFeatures = false
   document.getElementById(titleId)?.focus({ preventScroll: true })
 }
 
-function focusChangelogTitle() {
-  document.getElementById('changelog-page-title')?.focus()
+function focusPageTitle() {
+  document.getElementById(pageTitleIds[page.value])?.focus()
 }
 
 onMounted(() => {
@@ -111,7 +125,7 @@ const availableIntroPhotos = Object.values(import.meta.glob('./assets/optimized/
   query: '?url',
   import: 'default',
 })) as string[]
-const introPhotos = page.value === 'changelog' ? [] : availableIntroPhotos
+const introPhotos = page.value === 'changelog' || page.value === 'thanks' ? [] : availableIntroPhotos
 
 const features = computed(() => [
   {
@@ -132,11 +146,12 @@ const features = computed(() => [
 <template>
   <LoadingIntro :images="introPhotos" @complete="introComplete = true">
   <Transition name="page-fade" mode="out-in" @enter="preparePage" @after-enter="finishPage">
-  <DownloadPage v-if="page === 'download'" key="download" :preview-url="previewUrl" :canary-url="canaryUrl" :repository-url="repositoryUrl" :home-href="homeHref" @home="navigate" />
-  <div v-else-if="page === 'changelog'" key="changelog">
-    <a class="skip-link" href="#changelog-page-title" @click.prevent="focusChangelogTitle">{{ messages.skipToContent }}</a>
-    <SiteNavbar :repository-url="repositoryUrl" :enabled="false" :home-href="homeHref" changelog @navigate="navigate" />
-    <ChangelogPage />
+  <DownloadPage v-if="page === 'download'" key="download" v-model="channel" :repository-url="repositoryUrl" :home-href="homeHref" @navigate="navigate" />
+  <div v-else-if="page === 'changelog' || page === 'thanks'" :key="page">
+    <a class="skip-link" :href="`#${pageTitleIds[page]}`" @click.prevent="focusPageTitle">{{ messages.skipToContent }}</a>
+    <SiteNavbar :repository-url="repositoryUrl" :enabled="false" :home-href="homeHref" :page="page" @navigate="navigate" />
+    <DownloadThanks v-if="page === 'thanks'" :key="channel" :channel="channel" :auto-download="autoDownload" />
+    <ChangelogPage v-else />
   </div>
   <div v-else id="home" key="home">
   <a class="skip-link" href="#meet-rove">{{ messages.skipToContent }}</a>

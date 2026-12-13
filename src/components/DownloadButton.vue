@@ -7,12 +7,11 @@ const { messages } = useI18n()
 defineProps<{
   href: string
   label?: string
-  external?: boolean
 }>()
 </script>
 
 <template>
-  <a class="button button-primary" :href="href" :target="external ? '_blank' : undefined" :rel="external ? 'noopener noreferrer' : undefined">
+  <a class="button button-primary" :href="href">
     <RiMicrosoftFill aria-hidden="true" />
     <span>{{ label ?? messages.downloadButton }}</span>
   </a>

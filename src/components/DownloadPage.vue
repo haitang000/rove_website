@@ -1,28 +1,25 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
 import { RiAlertLine, RiGithubFill } from '@remixicon/vue'
 import DownloadButton from './DownloadButton.vue'
 import { useI18n } from '../i18n'
+import type { DownloadChannel } from '../roveRepository'
 import roveLogo from '../../rove.svg'
 
-const props = defineProps<{
-  previewUrl: string
-  canaryUrl: string
+defineProps<{
   repositoryUrl: string
   homeHref: string
 }>()
 
-defineEmits<{ home: [event: MouseEvent] }>()
+defineEmits<{ navigate: [event: MouseEvent] }>()
 
 const { messages } = useI18n()
 const channels = ['preview', 'canary'] as const
-const selectedChannel = ref<(typeof channels)[number]>('preview')
-const downloadUrl = computed(() => selectedChannel.value === 'preview' ? props.previewUrl : props.canaryUrl)
+const selectedChannel = defineModel<DownloadChannel>({ required: true })
 </script>
 
 <template>
   <main class="download-page" aria-labelledby="download-page-title">
-    <a class="download-page-brand" :href="homeHref" :aria-label="messages.downloadPage.backHome" @click="$emit('home', $event)">
+    <a class="download-page-brand" :href="homeHref" :aria-label="messages.downloadPage.backHome" @click="$emit('navigate', $event)">
       <img :src="roveLogo" alt="Rove" width="68" height="68" />
     </a>
 
@@ -66,7 +63,7 @@ const downloadUrl = computed(() => selectedChannel.value === 'preview' ? props.p
     </fieldset>
 
     <nav class="download-page-actions" :aria-label="messages.downloadPage.actionsLabel">
-      <DownloadButton :href="downloadUrl" :label="messages.downloadPage.confirmButton" external />
+      <DownloadButton :href="`#download/${selectedChannel}`" :label="messages.downloadPage.confirmButton" @click="$emit('navigate', $event)" />
       <a class="button button-secondary" :href="repositoryUrl" target="_blank" rel="noopener noreferrer">
         <RiGithubFill aria-hidden="true" />
         <span>{{ messages.githubButton }}</span>

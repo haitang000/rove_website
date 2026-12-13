@@ -104,7 +104,7 @@ const en = {
     title: ['Before downloading,', 'there are a few things', 'you need to know'],
     notices: [
       "Rove is still in the early stages of development, and we don't recommend anyone use it as their primary browser.",
-      'Rove is only available for Windows 10 and later versions, and it relies on WebView2 to function properly.',
+      'Rove for Windows requires Windows 10 or later and the WebView2 runtime.',
     ],
     versionLabel: 'Choose a version',
     channels: {
@@ -118,9 +118,27 @@ const en = {
       },
     },
     unstableLabel: 'Unstable',
-    confirmButton: 'Download',
+    confirmButton: 'Confirm and download',
     actionsLabel: 'Download Rove or view the source code',
     backHome: 'Back to the Rove homepage',
+  },
+  downloadThanks: {
+    meta: {
+      title: 'Thanks for downloading Rove!',
+      description: 'Download Rove for Windows or Linux and find answers to common installation questions.',
+    },
+    title: 'Thanks for downloading Rove!',
+    automatic: "Your download will start automatically. If it doesn't, click ",
+    retry: 'here',
+    manual: 'Download Rove for Windows',
+    star: 'Give us a Star',
+    linux: 'Get Linux Version',
+    faqTitle: 'Frequently asked questions',
+    questions: [
+      { question: 'Is Rove finished?', answer: 'Rove is still in early development. We recommend keeping your current browser as your default for now.' },
+      { question: 'How do I install Rove on Windows?', answer: 'On Windows 10 or later, open the setup.exe file and follow the instructions. If you downloaded a Canary ZIP, extract it first. Rove requires WebView2.' },
+      { question: 'What’s the difference between Preview and Canary?', answer: 'Preview is the more stable option. Canary includes recent changes from the main branch and may have more bugs.' },
+    ],
   },
 }
 
@@ -228,7 +246,7 @@ const translations = {
       title: ['下载之前，', '有几件事', '你需要了解'],
       notices: [
         'Rove 仍处于早期开发阶段，我们暂不建议将它作为主力浏览器使用。',
-        'Rove 仅支持 Windows 10 及以上版本，并依赖 WebView2 才能正常运行。',
+        'Rove 的 Windows 版需要 Windows 10 及以上版本，并依赖 WebView2 才能正常运行。',
       ],
       versionLabel: '选择下载版本',
       channels: {
@@ -242,9 +260,27 @@ const translations = {
         },
       },
       unstableLabel: '不稳定',
-      confirmButton: '下载',
+      confirmButton: '我已确定下载',
       actionsLabel: '下载 Rove 或查看源代码',
       backHome: '返回 Rove 首页',
+    },
+    downloadThanks: {
+      meta: {
+        title: '感谢您下载 Rove！',
+        description: '下载 Rove 的 Windows 版或 Linux 版，查看安装与版本选择的常见问题。',
+      },
+      title: '感谢您下载 Rove!',
+      automatic: '下载将自动开始。如果没有开始，请',
+      retry: '点击这里',
+      manual: '下载 Rove Windows 版',
+      star: '给我们点个 Star',
+      linux: '获取 Linux 版',
+      faqTitle: '常见问题',
+      questions: [
+        { question: 'Rove 完成了吗？', answer: 'Rove 仍在早期开发阶段，暂时建议您继续使用现有的默认浏览器。' },
+        { question: '如何在 Windows 上安装 Rove？', answer: '在 Windows 10 或更高版本上，打开文件名以 setup.exe 结尾的安装包，按提示完成安装。如果下载的是 Canary 压缩包，请先解压。运行 Rove 需要 WebView2。' },
+        { question: 'Preview 和 Canary 有什么区别？', answer: 'Preview 相对稳定。Canary 包含主分支的最新改动，适合抢先体验新功能，但可能会遇到更多问题。' },
+      ],
     },
   },
 } satisfies Record<Locale, typeof en>

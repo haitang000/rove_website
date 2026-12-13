@@ -6,13 +6,19 @@ import DownloadButton from './DownloadButton.vue'
 import { useI18n } from '../i18n'
 import roveLogo from '../../rove.svg'
 
-const props = defineProps<{ repositoryUrl: string; enabled: boolean; changelog?: boolean; homeHref?: string }>()
+const props = defineProps<{ repositoryUrl: string; enabled: boolean; page?: 'changelog' | 'thanks'; homeHref?: string }>()
 defineEmits<{ navigate: [event: MouseEvent] }>()
 
 const { messages } = useI18n()
 const header = ref<HTMLElement | null>(null)
 let media: gsap.MatchMedia | undefined
 let setupVersion = 0
+
+function showQuestions() {
+  const heading = document.getElementById('download-faq')
+  heading?.focus({ preventScroll: true })
+  heading?.scrollIntoView()
+}
 
 async function setupScrollEffects() {
   const version = ++setupVersion
@@ -85,18 +91,21 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <header ref="header" class="site-header" :class="{ 'site-header--changelog': changelog }">
+  <header ref="header" class="site-header" :class="{ 'site-header--static': page }">
     <div class="navbar-background" aria-hidden="true"></div>
     <nav class="site-navbar" :aria-label="messages.navigation.label">
-      <a class="navbar-brand" :href="homeHref ?? '#home'" :aria-label="messages.navigation.home" @click="changelog && $emit('navigate', $event)">
+      <a class="navbar-brand" :href="homeHref ?? '#home'" :aria-label="messages.navigation.home" @click="page && $emit('navigate', $event)">
         <img :src="roveLogo" alt="" width="40" height="40" />
         <span>Rove</span>
       </a>
 
       <ul class="navbar-links">
-        <li><a href="#features" @click="changelog && $emit('navigate', $event)">{{ messages.navigation.features }}</a></li>
-        <li><a href="#changelog" :aria-current="changelog ? 'page' : undefined" @click="$emit('navigate', $event)">{{ messages.navigation.changelogs }}</a></li>
-        <li><a :href="`${repositoryUrl}/issues`" target="_blank" rel="noopener noreferrer">{{ messages.navigation.questions }}</a></li>
+        <li><a href="#features" @click="page && $emit('navigate', $event)">{{ messages.navigation.features }}</a></li>
+        <li><a href="#changelog" :aria-current="page === 'changelog' ? 'page' : undefined" @click="$emit('navigate', $event)">{{ messages.navigation.changelogs }}</a></li>
+        <li>
+          <button v-if="page === 'thanks'" type="button" @click="showQuestions">{{ messages.navigation.questions }}</button>
+          <a v-else :href="`${repositoryUrl}/issues`" target="_blank" rel="noopener noreferrer">{{ messages.navigation.questions }}</a>
+        </li>
         <li><a :href="repositoryUrl" target="_blank" rel="noopener noreferrer">GitHub</a></li>
       </ul>
 
@@ -125,7 +134,7 @@ onUnmounted(() => {
   opacity: 0;
   pointer-events: none;
 }
-.site-header--changelog .navbar-background { opacity: 1; }
+.site-header--static .navbar-background { opacity: 1; }
 .site-navbar {
   display: flex;
   align-items: center;
@@ -147,7 +156,8 @@ onUnmounted(() => {
 }
 .navbar-brand img { width: 40px; height: 40px; }
 .navbar-links { display: flex; align-items: center; gap: 24px; margin: 0; padding: 0; list-style: none; }
-.navbar-links a {
+.navbar-links button { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.navbar-links :is(a, button) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -158,14 +168,14 @@ onUnmounted(() => {
   text-decoration: none;
   white-space: nowrap;
 }
-.navbar-links a:focus-visible, .navbar-links a[aria-current] { color: #22262f; }
+.navbar-links :is(a, button):focus-visible, .navbar-links a[aria-current] { color: #22262f; }
 .navbar-links a[aria-current] { text-decoration: underline; text-underline-offset: .33em; text-decoration-color: #6b64df; }
 .navbar-download-slot { flex-shrink: 0; }
 .navbar-download { min-height: 52px; padding: 9px 14px; border-radius: 12px; font-size: 24px; }
 .navbar-download:active { transform: scale(.97); }
 
 @media (hover: hover) and (pointer: fine) {
-  .navbar-links a:hover { color: #22262f; }
+  .navbar-links :is(a, button):hover { color: #22262f; }
 }
 
 @media (max-width: 1599px) {
@@ -174,7 +184,7 @@ onUnmounted(() => {
   .navbar-brand { gap: 6px; font-size: 32px; }
   .navbar-brand img { width: 32px; height: 32px; }
   .navbar-links { gap: 20px; }
-  .navbar-links a { font-size: 22px; }
+  .navbar-links :is(a, button) { font-size: 22px; }
   .navbar-download { min-height: 44px; padding: 8px 12px; border-radius: 9px; font-size: 18px; }
   .navbar-download :deep(svg) { width: 21px; height: 21px; }
 }
@@ -184,7 +194,7 @@ onUnmounted(() => {
   .navbar-brand { font-size: 28px; }
   .navbar-brand img { width: 30px; height: 30px; }
   .navbar-links { gap: 16px; }
-  .navbar-links a { font-size: 18px; }
+  .navbar-links :is(a, button) { font-size: 18px; }
   .navbar-download { font-size: 16px; }
 }
 
@@ -193,7 +203,7 @@ onUnmounted(() => {
   .site-navbar { display: grid; grid-template-columns: 1fr auto; width: calc(100% - 40px); max-width: none; gap: 12px 20px; }
   .navbar-brand { width: fit-content; }
   .navbar-links { grid-column: 1 / -1; grid-row: 2; justify-content: center; flex-wrap: wrap; gap: 0 8px; }
-  .navbar-links a { font-size: 16px; }
+  .navbar-links :is(a, button) { font-size: 16px; }
   .navbar-download-slot { grid-column: 2; grid-row: 1; }
 }
 </style>

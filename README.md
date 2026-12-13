@@ -46,4 +46,6 @@ npm run preview
 
 首页导航栏、首屏及底部的下载按钮会先淡出首页，再淡入 `#download` 下载须知页；此地址可直接打开或刷新，支持浏览器前进、后退，返回首页时恢复原来的滚动位置。点击须知页的 Rove 标志也可返回首页。系统开启减少动态效果时直接切换页面。须知文案和页面元数据复用原有语言判断逻辑，集中维护在 `src/i18n.ts`。
 
-下载须知页提供 Preview 和 Canary 两个版本选项，默认选中 Preview；支持鼠标、触摸及键盘方向键切换。点击下载按钮时，Preview 跳转至 RoveBrowser 的 GitHub Releases 页面，Canary 跳转至 `https://hub.haitang000.cn/haitang000/RoveBrowser/-/pipelines`；GitHub 按钮始终跳转至源码仓库。链接集中配置在 `src/App.vue`，版本说明、不稳定标记及按钮文案集中维护在 `src/i18n.ts`，随页面语言同步切换。
+下载须知页默认选择 Preview，也可切换到 Canary。点击「我已确定下载」后，当前标签页会进入 `#download/preview` 或 `#download/canary`，自动请求一次对应的 Windows 下载包。刷新、直接打开感谢页或通过历史记录返回时，只显示手动下载链接。感谢页还提供 GitHub 仓库、Linux 版下载和可展开的常见问题。
+
+下载地址集中维护在 `src/roveRepository.ts`。Preview 从 GitHub Releases 查找最近带 Windows 安装包的版本标签。接口超时或限流时使用 `previewVersion` 指定的备用版本。Canary 使用 GitLab 主分支最近成功的 `windows-installer` 和 `linux-package` 构建压缩包。页面文案随浏览器语言切换，集中维护在 `src/i18n.ts`。
